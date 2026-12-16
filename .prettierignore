@@ -1,0 +1,5 @@
+.next/
+.next-test/
+node_modules/
+yarn.lock
+.yarn/

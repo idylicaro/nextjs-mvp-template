@@ -1,0 +1,50 @@
+name: Quality
+
+on: pull_request
+
+jobs:
+  lint:
+    name: Lint, types and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      # Node 25+ no longer ships corepack.
+      - run: npm install --global corepack && corepack enable
+      - run: yarn install --immutable
+      - run: yarn lint:prettier:check
+      - run: yarn lint:eslint:check
+      - run: yarn typecheck
+      - run: yarn build
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      # Node 25+ no longer ships corepack.
+      - run: npm install --global corepack && corepack enable
+      - run: yarn install --immutable
+      - run: yarn test
+  commitlint:
+    name: Commit messages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      # Node 25+ no longer ships corepack.
+      - run: npm install --global corepack && corepack enable
+      - run: yarn install --immutable
+      - run: yarn commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose

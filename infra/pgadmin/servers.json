@@ -1,0 +1,14 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Local",
+      "Group": "mvp-template",
+      "Host": "database",
+      "Port": 5432,
+      "MaintenanceDB": "mvp_template",
+      "Username": "local_user",
+      "PasswordExecCommand": "echo local_password",
+      "SSLMode": "disable"
+    }
+  }
+}

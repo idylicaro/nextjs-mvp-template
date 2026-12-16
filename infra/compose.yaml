@@ -1,0 +1,46 @@
+# Without `name`, Compose would use the folder ("infra") and projects would collide.
+name: mvp-template
+
+services:
+  database:
+    image: postgres:18-alpine
+    env_file:
+      - ../.env.development
+    ports:
+      - "127.0.0.1:5440:5432"
+    volumes:
+      - database-data:/var/lib/postgresql
+    healthcheck:
+      # Uses TCP because, during init, the image runs a temporary server on the Unix socket only.
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB",
+        ]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  # "tools" profile: only starts with `yarn pgadmin:up`.
+  pgadmin:
+    image: dpage/pgadmin4:9.19.0
+    profiles: ["tools"]
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      # Desktop mode: no login screen, for local use only.
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+      PGADMIN_CONFIG_ENABLE_SERVER_PASS_EXEC_CMD: "True"
+      PGADMIN_DEFAULT_EMAIL: dev@example.com
+      PGADMIN_DEFAULT_PASSWORD: local_password
+    ports:
+      - "127.0.0.1:5050:80"
+    volumes:
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro
+      - pgadmin-data:/var/lib/pgadmin
+
+volumes:
+  database-data:
+  pgadmin-data:
